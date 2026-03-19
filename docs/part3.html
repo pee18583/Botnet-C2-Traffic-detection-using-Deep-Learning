@@ -1,0 +1,348 @@
+<!-- PART 3: detect.html, graph mechanics, UML diagrams, tech stack -->
+
+<div class="page-break"></div>
+
+<!-- SECTION 9: detect.html -->
+<div class="section">
+<h2><span class="section-num">9</span> Threat Detection Page: detect.html — Complete Explanation</h2>
+<p>This is the most complex page (562 lines). It is the live operational center at <code>/detect</code>.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 3–27: Custom CSS</h3>
+<p>Defines <code>.dashboard-card</code> (white rounded card) and <code>.custom-scrollbar</code> styles exactly like the dashboard page, for visual consistency across the application.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 29–49: Page Header</h3>
+<p>"Threat Command Center" heading, subtitle text, and two action buttons:<br>
+• <strong>Refresh button:</strong> Calls <code>window.location.reload()</code> to fully reload the page.<br>
+• <strong>Initial Deep Scan button:</strong> A blue glowing button (decorative — shows the premium design aesthetic).</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 52–110: Statistics Cards (4 cards in a grid)</h3>
+<table class="doc-table">
+<tr><th>Card</th><th>Icon</th><th>Border Color</th><th>Data Source</th></tr>
+<tr><td>Total Threats</td><td>fa-satellite-dish</td><td>Red left border</td><td>Updated by JS: counts total logs from API</td></tr>
+<tr><td>Blocked IPs</td><td>fa-ban</td><td>Yellow left border</td><td>Updated by JS: calls /api/blocked-ips and counts</td></tr>
+<tr><td>Critical Risk</td><td>fa-biohazard</td><td>Orange left border</td><td>Updated by JS: counts logs with risk >= 0.8</td></tr>
+<tr><td>Fortress Status</td><td>fa-shield</td><td>Green gradient bg</td><td>Static: shows "Secured" with a pulsing white dot</td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 112–146: Chart & Alert Queue Section</h3>
+<p>Two-column layout:</p>
+<ul>
+<li><strong>Left (2/3 width):</strong> The live anomaly chart with a <code>&lt;canvas&gt;</code> element and three time-control buttons (Live, 24h, 7d).</li>
+<li><strong>Right (1/3 width):</strong> Priority Action Queue — shows the latest malicious alerts with a red badge counter. Each alert shows the time, "Malicious C2 Payload" label, and the source IP. Clicking an alert shows details.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 148–181: Threat Signatures Table</h3>
+<p>The main table with columns: Time Detected, Source IP, Destination/Vector, Signature Type, Risk Level, and Interventions.</p>
+<ul>
+<li><strong>Risk Level badges:</strong> Color-coded — Critical (red), High (orange), Medium (yellow), Low (blue).</li>
+<li><strong>Intervention buttons:</strong> Each row has a magnifier icon (view details) and a red ban icon (block the IP).</li>
+<li><strong>Shows only 5 rows:</strong> The JS uses <code>.slice(0, 5)</code> to limit display to the 5 most recent threats.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 184–220: Block IP Modal</h3>
+<p>A popup dialog that appears when the operator clicks the "Block" button on any threat row. Contains:</p>
+<ul>
+<li>A warning message showing which IP will be blocked</li>
+<li>A text input field for typing the "Isolation Reason Code"</li>
+<li>"Cancel Operation" and "Execute Block" buttons</li>
+<li>A semi-transparent dark backdrop with blur effect</li>
+</ul>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 10: HOW THE LIVE GRAPH MOVES -->
+<div class="section">
+<h2><span class="section-num">10</span> How the Live Graph Moves — Detailed Explanation</h2>
+<p>The moving spline graph is powered by <strong>Chart.js</strong> combined with a clever JavaScript array manipulation technique. Here is exactly how it works:</p>
+
+<div class="box yellow">
+<div class="box-title">Analogy: The Conveyor Belt</div>
+<p>Imagine a conveyor belt with <strong>20 boxes</strong> on it. Every 2 seconds: the box on the far LEFT falls off, and a new box is placed on the far RIGHT. The belt appears to move — even though only one box changed at each end. This is exactly what happens with the chart data.</p>
+</div>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Step 1: Setup (Lines 234-245)</h3>
+<div class="code-block">
+<span class="keyword">const</span> liveLabels = [];     <span class="comment">// Array of time labels (X-axis)</span><br>
+<span class="keyword">const</span> liveDataPoints = []; <span class="comment">// Array of intensity values (Y-axis)</span><br><br>
+<span class="comment">// Seed 20 initial data points with random low values</span><br>
+<span class="keyword">for</span>(<span class="keyword">let</span> i=<span class="number">20</span>; i><span class="number">0</span>; i--) {<br>
+&nbsp;&nbsp;liveLabels.<span class="fn">push</span>(timeString);   <span class="comment">// Past timestamps</span><br>
+&nbsp;&nbsp;liveDataPoints.<span class="fn">push</span>(Math.<span class="fn">floor</span>(Math.<span class="fn">random</span>() * <span class="number">15</span>)); <span class="comment">// Low ambient noise</span><br>
+}
+</div>
+<p>Creates two arrays with 20 starting data points — the chart needs initial data to draw its first frame.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Step 2: The Chart Object (Lines 247-293)</h3>
+<p>A Chart.js line chart is created with:</p>
+<ul>
+<li>Blue line color (<code>#3b82f6</code>) with 2px width</li>
+<li>Blue gradient fill underneath the line (from 40% opacity at top to 0% at bottom)</li>
+<li>Hidden data point dots (<code>pointRadius: 0</code>) for a smooth stream look</li>
+<li>Smooth curve tension (<code>tension: 0.4</code>)</li>
+<li>400ms linear animation for smooth transitions</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Step 3: The Animation Loop (Lines 296-317)</h3>
+<div class="code-block">
+<span class="keyword">let</span> liveChartInterval;<br><br>
+<span class="keyword">function</span> <span class="fn">startLiveChart</span>() {<br>
+&nbsp;&nbsp;liveChartInterval = <span class="fn">setInterval</span>(() => {<br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;liveLabels.<span class="fn">shift</span>();      <span class="comment">// Remove OLDEST label from LEFT</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;liveDataPoints.<span class="fn">shift</span>(); <span class="comment">// Remove OLDEST value from LEFT</span><br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;liveLabels.<span class="fn">push</span>(currentTime);    <span class="comment">// Add NEW time to RIGHT</span><br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 85% chance: low reading (0-20)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 15% chance: threat spike (30-90)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> isSpike = Math.<span class="fn">random</span>() > <span class="number">0.85</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">const</span> newReading = isSpike <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;? Math.<span class="fn">floor</span>(Math.<span class="fn">random</span>() * <span class="number">60</span>) + <span class="number">30</span>  <span class="comment">// SPIKE 30-90</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Math.<span class="fn">floor</span>(Math.<span class="fn">random</span>() * <span class="number">20</span>);    <span class="comment">// Normal 0-20</span><br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;liveDataPoints.<span class="fn">push</span>(newReading); <span class="comment">// Add to RIGHT</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;threatChart.<span class="fn">update</span>(<span class="string">'none'</span>);     <span class="comment">// Redraw chart instantly</span><br><br>
+&nbsp;&nbsp;}, <span class="number">2000</span>); <span class="comment">// Runs every 2000 milliseconds (2 seconds)</span><br>
+}
+</div>
+<p><strong>Key insight:</strong> The <code>'none'</code> parameter in <code>update('none')</code> disables the default Chart.js animation. Instead, the 400ms linear animation we configured earlier handles the smooth redraw. This prevents jerky transitions.</p>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 11: 24h/7d BUTTONS -->
+<div class="section">
+<h2><span class="section-num">11</span> How the 24h and 7d Buttons Work</h2>
+<p>The three time-control buttons (Live, 24h, 7d) let the operator switch between different views of the data:</p>
+
+<table class="doc-table">
+<tr><th>Button</th><th>What happens when clicked</th></tr>
+<tr><td><strong>Live</strong></td><td>1. Restores the original liveLabels and liveDataPoints arrays to the chart<br>2. Restarts the 2-second interval timer<br>3. The chart resumes its rolling animation</td></tr>
+<tr><td><strong>24h</strong></td><td>1. Stops the live interval timer (<code>clearInterval</code>)<br>2. Generates 24 mock hourly labels ("0:00", "1:00", ... "23:00")<br>3. Generates 24 random intensity values (0-80)<br>4. Replaces the chart data with this historical view<br>5. Chart shows a static 24-hour overview</td></tr>
+<tr><td><strong>7d</strong></td><td>1. Stops the live interval timer<br>2. Creates 7 labels ("Mon" through "Sun")<br>3. Generates 7 random values (0-200)<br>4. Shows a weekly overview of threat intensity</td></tr>
+</table>
+
+<div class="box blue">
+<div class="box-title">Why the graph "stops" on 24h/7d</div>
+<p>When you click 24h or 7d, the code calls <code>clearInterval(liveChartInterval)</code> which permanently stops the 2-second timer. The chart data is replaced with static historical data. When you click "Live" again, it calls <code>startLiveChart()</code> which creates a NEW interval timer and the rolling animation resumes.</p>
+</div>
+</div>
+
+<!-- SECTION 12: REAL-TIME TABLE -->
+<div class="section">
+<h2><span class="section-num">12</span> How the Threat Table Updates in Real-Time</h2>
+<p>The "Identified Threat Signatures" table is updated every 2 seconds by the <code>updateStats()</code> function:</p>
+
+<div class="code-block">
+<span class="keyword">function</span> <span class="fn">updateStats</span>() {<br>
+&nbsp;&nbsp;<span class="fn">fetch</span>(<span class="string">'/api/logs'</span>)                 <span class="comment">// 1. Ask server for latest logs</span><br>
+&nbsp;&nbsp;.<span class="fn">then</span>(res => res.<span class="fn">json</span>())          <span class="comment">// 2. Convert response to JSON</span><br>
+&nbsp;&nbsp;.<span class="fn">then</span>(data => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;currentLiveThreats = data;        <span class="comment">// 3. Store globally</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">renderThreats</span>(data);              <span class="comment">// 4. Redraw the table</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">renderAlertsQueue</span>(data);          <span class="comment">// 5. Update priority queue</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// 6. Update stat card counters</span><br>
+&nbsp;&nbsp;});<br>
+}<br><br>
+<span class="fn">setInterval</span>(<span class="fn">updateStats</span>, <span class="number">2000</span>);        <span class="comment">// Repeat every 2 seconds forever</span>
+</div>
+
+<p>The <code>renderThreats()</code> function:</p>
+<ol>
+<li>Clears the entire table body (<code>tbody.innerHTML = ''</code>)</li>
+<li>Takes the data array, reverses it (newest first), and takes only the first 5 entries</li>
+<li>For each entry, calculates a risk severity badge (Critical/High/Medium/Low) based on the numeric risk score</li>
+<li>Creates a new table row with all 6 columns and appends it to the table</li>
+</ol>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 13: IP BLOCKING FLOW -->
+<div class="section">
+<h2><span class="section-num">13</span> How IP Blocking Works — End-to-End Journey</h2>
+<div class="diagram-wrap">
+<div class="diagram-title">Complete Flow: Operator Blocks a Malicious IP</div>
+<div style="max-width:580px;margin:0 auto;">
+<div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+<div style="background:#2563eb;color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">1</div>
+<div><strong>Operator sees a MALICIOUS row</strong> in the threat table. Each row has a red ban (🚫) button on the right side.</div>
+</div>
+<div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+<div style="background:#2563eb;color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">2</div>
+<div><strong>Clicks the ban button.</strong> JavaScript calls <code>openBlockModal('185.220.101.5')</code> which shows the confirmation dialog with the IP address pre-filled.</div>
+</div>
+<div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+<div style="background:#2563eb;color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">3</div>
+<div><strong>Operator enters reason</strong> (e.g., "Verified C2 Handshake") and clicks "Execute Block."</div>
+</div>
+<div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+<div style="background:#2563eb;color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">4</div>
+<div><strong>JavaScript sends HTTP POST</strong> to <code>/api/block-ip</code> with JSON body: <code>{"ip": "185.220.101.5", "reason": "Verified C2 Handshake"}</code></div>
+</div>
+<div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+<div style="background:#2563eb;color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">5</div>
+<div><strong>Flask receives the POST.</strong> Calls <code>simulator.block_ip("185.220.101.5")</code> which adds the IP to the Python <code>blocked_ips</code> set in memory.</div>
+</div>
+<div style="display:flex;gap:16px;margin-bottom:12px;align-items:flex-start;">
+<div style="background:#2563eb;color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">6</div>
+<div><strong>Flask returns success JSON.</strong> JavaScript shows a success alert, closes the modal, and immediately calls <code>updateStats()</code> to refresh the blocked IP counter.</div>
+</div>
+<div style="display:flex;gap:16px;align-items:flex-start;">
+<div style="background:#22c55e;color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">✓</div>
+<div><strong>Done!</strong> The "Blocked IPs" counter card increases by 1.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SECTION 14: TECH STACK -->
+<div class="section">
+<h2><span class="section-num">14</span> Complete Technology Stack</h2>
+<div class="stack">
+<div class="stack-row">
+<div class="stack-label" style="background:#2563eb;">Python 3<br>Flask</div>
+<div class="stack-content bg-gray">The web server framework. Handles HTTP requests, routing, template rendering. Flask is lightweight yet powerful — perfect for APIs and small-to-medium web applications.</div>
+</div>
+<div class="stack-row">
+<div class="stack-label" style="background:#7c3aed;">TensorFlow<br>Keras</div>
+<div class="stack-content bg-gray">Google's open-source machine learning framework. The <code>.h5</code> model is a trained neural network capable of classifying network packets as normal or C2 botnet traffic. Loaded once at startup via <code>tf.keras.models.load_model()</code>.</div>
+</div>
+<div class="stack-row">
+<div class="stack-label" style="background:#0891b2;">Tailwind<br>CSS v3</div>
+<div class="stack-content bg-gray">Utility-first CSS framework loaded via CDN. Instead of writing custom CSS classes, Tailwind provides atomic utility classes like <code>bg-blue-500</code>, <code>px-4</code>, <code>rounded-xl</code>, <code>hover:opacity-80</code>. This enables rapid UI development.</div>
+</div>
+<div class="stack-row">
+<div class="stack-label" style="background:#16a34a;">Chart.js</div>
+<div class="stack-content bg-gray">JavaScript charting library. Creates the line chart (risk over time), doughnut chart (traffic distribution), and the live spline graph (anomaly pulses) on the detect page.</div>
+</div>
+<div class="stack-row">
+<div class="stack-label" style="background:#dc2626;">Font<br>Awesome 6</div>
+<div class="stack-content bg-gray">Icon library providing 1,500+ vector icons. Used for sidebar navigation icons (home, chart, search), stat card icons (satellite, shield, bell), action button icons (ban, download), and decorative elements.</div>
+</div>
+<div class="stack-row">
+<div class="stack-label" style="background:#ea580c;">Jinja2</div>
+<div class="stack-content bg-gray">Flask's built-in template engine. Enables template inheritance (<code>{% extends "base.html" %}</code>), variable injection (<code>{{ url_for('detect') }}</code>), and conditional logic (<code>{% if ... %}</code>) directly inside HTML files.</div>
+</div>
+<div class="stack-row">
+<div class="stack-label" style="background:#334155;">JSON API</div>
+<div class="stack-content bg-gray">The communication format between frontend JavaScript and backend Python. Flask's <code>jsonify()</code> converts Python dictionaries into JSON, and JavaScript's <code>fetch().then(res => res.json())</code> converts it back into usable objects.</div>
+</div>
+</div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 15: CLASS DIAGRAM -->
+<div class="section">
+<h2><span class="section-num">15</span> UML Class Diagram</h2>
+<div class="diagram-wrap">
+<div class="diagram-title">Class Structure of the Backend Application</div>
+<div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;">
+<div style="border:2px solid #3b82f6;border-radius:12px;overflow:hidden;min-width:280px;">
+<div style="background:#3b82f6;color:#fff;padding:10px 16px;font-weight:800;text-align:center;">TrafficSimulator</div>
+<div style="padding:12px 16px;border-bottom:1px solid #e2e8f0;font-size:12px;">
+<strong>Attributes:</strong><br>
+- _attack_logs : List[dict] (private)<br>
++ flow_count : int<br>
++ ip_blacklist : Set[str]<br>
++ blocked_ips : Set[str]
+</div>
+<div style="padding:12px 16px;font-size:12px;">
+<strong>Methods:</strong><br>
++ __init__() → None<br>
++ generate_flow() → dict<br>
++ get_attack_logs() → List[dict]<br>
++ block_ip(ip: str) → bool<br>
++ is_ip_blocked(ip: str) → bool
+</div>
+</div>
+
+<div style="border:2px solid #22c55e;border-radius:12px;overflow:hidden;min-width:250px;">
+<div style="background:#22c55e;color:#fff;padding:10px 16px;font-weight:800;text-align:center;">Flask App Routes</div>
+<div style="padding:12px 16px;font-size:12px;">
+<strong>Page Routes:</strong><br>
+GET / → home() → index.html<br>
+GET /dashboard → dashboard.html<br>
+GET /detect → detect.html<br><br>
+<strong>API Routes:</strong><br>
+GET /api/flows → JSON (1 flow)<br>
+GET /api/logs → JSON (50 logs)<br>
+POST /api/block-ip → JSON<br>
+GET /api/blocked-ips → JSON
+</div>
+</div>
+</div>
+<p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:16px;">Flask App Routes use the global <code>simulator</code> instance of TrafficSimulator for all data operations.</p>
+</div>
+</div>
+
+<!-- SECTION 16: DATA FLOW DIAGRAM -->
+<div class="section">
+<h2><span class="section-num">16</span> Data Flow Diagram</h2>
+<div class="diagram-wrap">
+<div class="diagram-title">Complete Data Flow: From Server Startup to Browser Display</div>
+<div class="flow" style="flex-direction:column;gap:0;max-width:520px;margin:0 auto;">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;"><div class="flow-box bg-purple" style="min-width:260px;">🧠 Server starts → Loads .h5 AI model</div></div>
+<div style="padding-left:16px;color:#94a3b8;font-size:18px;">↓</div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;"><div class="flow-box bg-blue" style="min-width:260px;">⚙️ Creates TrafficSimulator instance<br>Pre-generates 15 seed logs</div></div>
+<div style="padding-left:16px;color:#94a3b8;font-size:18px;">↓</div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;"><div class="flow-box bg-green" style="min-width:260px;">🌐 User opens /detect in browser<br>HTML + CSS + JS loads</div></div>
+<div style="padding-left:16px;color:#94a3b8;font-size:18px;">↓</div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;"><div class="flow-box bg-yellow" style="min-width:260px;">⏱️ JavaScript starts 2-second polling<br>setInterval(updateStats, 2000)</div></div>
+<div style="padding-left:16px;color:#94a3b8;font-size:18px;">↓ (repeats every 2s)</div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;"><div class="flow-box bg-blue" style="min-width:260px;">📡 JS calls GET /api/logs<br>Server runs generate_flow() → new log<br>Returns last 50 logs as JSON</div></div>
+<div style="padding-left:16px;color:#94a3b8;font-size:18px;">↓</div>
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:4px;"><div class="flow-box bg-green" style="min-width:260px;">📊 JS receives JSON data<br>→ Draws top 5 rows in threat table<br>→ Updates stat counters<br>→ Updates alert queue<br>→ Shifts the graph array</div></div>
+</div>
+</div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 17: SEQUENCE DIAGRAM -->
+<div class="section">
+<h2><span class="section-num">17</span> Sequence Diagram — Real-Time Polling</h2>
+<div class="diagram-wrap">
+<div class="diagram-title">Chronological Message Flow Between Components</div>
+<table class="doc-table" style="font-size:12px;">
+<tr><th style="width:40px;">#</th><th style="width:100px;">From</th><th style="width:40px;">→</th><th style="width:100px;">To</th><th>Action</th></tr>
+<tr><td>1</td><td>User</td><td>→</td><td>Browser</td><td>Opens http://localhost:5000/detect</td></tr>
+<tr><td>2</td><td>Browser</td><td>→</td><td>Flask</td><td>GET /detect</td></tr>
+<tr><td>3</td><td>Flask</td><td>→</td><td>Browser</td><td>Returns detect.html (renders via Jinja2)</td></tr>
+<tr><td>4</td><td>Browser</td><td>→</td><td>Browser</td><td>JavaScript initializes Chart.js, starts setInterval timer</td></tr>
+<tr style="background:#eff6ff;"><td>5</td><td>Browser</td><td>→</td><td>Flask</td><td><strong>GET /api/logs</strong> (first poll)</td></tr>
+<tr style="background:#eff6ff;"><td>6</td><td>Flask</td><td>→</td><td>Simulator</td><td>Calls simulator.generate_flow() → creates 1 new log</td></tr>
+<tr style="background:#eff6ff;"><td>7</td><td>Simulator</td><td>→</td><td>Flask</td><td>Returns list of 50 log dictionaries</td></tr>
+<tr style="background:#eff6ff;"><td>8</td><td>Flask</td><td>→</td><td>Browser</td><td>JSON response with all logs</td></tr>
+<tr style="background:#eff6ff;"><td>9</td><td>Browser</td><td>→</td><td>Browser</td><td>renderThreats() draws top 5 rows, updateStats() fills counters</td></tr>
+<tr><td>10</td><td colspan="4"><em>... Steps 5-9 repeat every 2 seconds ...</em></td></tr>
+<tr style="background:#fef2f2;"><td>11</td><td>User</td><td>→</td><td>Browser</td><td>Clicks "Block" button on a malicious IP row</td></tr>
+<tr style="background:#fef2f2;"><td>12</td><td>Browser</td><td>→</td><td>Browser</td><td>Opens modal dialog with IP pre-filled</td></tr>
+<tr style="background:#fef2f2;"><td>13</td><td>User</td><td>→</td><td>Browser</td><td>Types reason, clicks "Execute Block"</td></tr>
+<tr style="background:#fef2f2;"><td>14</td><td>Browser</td><td>→</td><td>Flask</td><td>POST /api/block-ip with {ip, reason}</td></tr>
+<tr style="background:#fef2f2;"><td>15</td><td>Flask</td><td>→</td><td>Simulator</td><td>simulator.block_ip(ip) → adds to blocked_ips set</td></tr>
+<tr style="background:#fef2f2;"><td>16</td><td>Flask</td><td>→</td><td>Browser</td><td>JSON: {"status": "success"}</td></tr>
+<tr style="background:#fef2f2;"><td>17</td><td>Browser</td><td>→</td><td>User</td><td>Shows success alert, closes modal, refreshes counters</td></tr>
+</table>
+</div>
+</div>
+
+<!-- SECTION 18: FUTURE IMPROVEMENTS -->
+<div class="section">
+<h2><span class="section-num">18</span> Future Improvements</h2>
+<table class="doc-table">
+<tr><th>Area</th><th>Current State</th><th>Future Improvement</th></tr>
+<tr><td>IP Classification</td><td>Rule-based (blacklist + random)</td><td>Pass real network packet features through the loaded TensorFlow .h5 model for genuine ML-based classification</td></tr>
+<tr><td>Data Source</td><td>Simulated (random IPs)</td><td>Connect to real network interface using packet capture (PCAP/Scapy) to analyze actual traffic</td></tr>
+<tr><td>Storage</td><td>In-memory Python list (lost on restart)</td><td>Store logs in a database (PostgreSQL/MongoDB) for persistence and historical analysis</td></tr>
+<tr><td>Authentication</td><td>Placeholder decorator (no real auth)</td><td>Add user login with password hashing (Flask-Login, JWT tokens)</td></tr>
+<tr><td>Real-time Protocol</td><td>HTTP polling every 2 seconds</td><td>Use WebSockets (Flask-SocketIO) for true real-time push notifications</td></tr>
+<tr><td>IP Blocking</td><td>In-memory set (decorative)</td><td>Integrate with actual firewall APIs (iptables, Windows Firewall) to block IPs at the OS level</td></tr>
+<tr><td>Deployment</td><td>Local development server</td><td>Deploy to cloud (AWS/GCP) with Gunicorn, Nginx, SSL certificates</td></tr>
+</table>
+</div>
+
+<!-- FOOTER -->
+<div style="text-align:center;padding:40px;color:#94a3b8;font-size:12px;border-top:2px solid #e2e8f0;margin-top:20px;">
+<strong>Botnet C2 Traffic Threat Detection Engine</strong><br>
+Complete Technical Documentation — March 2026<br>
+Total Files Documented: 5 | Total Lines Explained: 1,200+
+</div>

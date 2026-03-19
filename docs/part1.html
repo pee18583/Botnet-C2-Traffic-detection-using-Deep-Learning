@@ -1,0 +1,372 @@
+<!-- PART 1: Will be merged into final doc -->
+<!-- COVER -->
+<div class="cover">
+<span class="badge">COMPREHENSIVE TECHNICAL DOCUMENTATION</span>
+<h1>Botnet C2 Traffic<br>Threat Detection Engine</h1>
+<p>Complete line-by-line code explanation, system architecture, UML diagrams, data flow analysis, and implementation details of every file in the project.</p>
+<div class="meta">
+Date: March 2026 | Technology: Python, Flask, TensorFlow, JavaScript, Chart.js, Tailwind CSS<br>
+Total Files: 5 source files | Total Lines of Code: ~1,200+
+</div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="section">
+<h2><span class="section-num">0</span> Table of Contents</h2>
+<div style="column-count:2;column-gap:40px;">
+<ol style="font-size:13px;line-height:2.2;">
+<li>What is This Project?</li>
+<li>Project Folder Structure</li>
+<li>How the System Works (Big Picture)</li>
+<li>Backend Code: app.py — Line by Line</li>
+<li>How IP Addresses are Judged</li>
+<li>API Routes Explained</li>
+<li>Template System: base.html — Line by Line</li>
+<li>Home Page: index.html — Line by Line</li>
+<li>Dashboard Page: dashboard.html — Line by Line</li>
+<li>Threat Detection: detect.html — Line by Line</li>
+<li>How the Live Graph Moves</li>
+<li>How the 24h/7d Buttons Work</li>
+<li>How the Threat Table Updates in Real-Time</li>
+<li>How IP Blocking Works End-to-End</li>
+<li>How CSV Export Works</li>
+<li>Risk Score Classification System</li>
+<li>Technologies Used (Full Stack)</li>
+<li>System Architecture Diagram</li>
+<li>Data Flow Diagram</li>
+<li>Sequence Diagram</li>
+<li>Class Diagram</li>
+<li>Future Improvements</li>
+</ol>
+</div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="section">
+<h2><span class="section-num">1</span> What is This Project?</h2>
+<p>This project is a <strong>Real-Time Network Security Monitoring Dashboard</strong> that watches incoming network IP traffic and automatically classifies every IP address as either <strong>SAFE (BENIGN)</strong> or <strong>DANGEROUS (MALICIOUS)</strong> using a combination of rule-based logic and an AI model.</p>
+
+<div class="box blue">
+<div class="box-title">Simple Analogy</div>
+<p>Imagine a <strong>security guard at a shopping mall entrance</strong>. Every person (IP address) who enters is checked against a known criminals list. Known troublemakers are immediately flagged. Everyone else is allowed in but still monitored. This is exactly what our application does — but for computer network traffic instead of people.</p>
+</div>
+
+<p style="margin-top:16px;"><strong>What does "Botnet C2 Traffic" mean?</strong></p>
+<ul>
+<li><strong>Botnet:</strong> A network of computers that have been secretly infected with malware. These infected computers (called "bots" or "zombies") are controlled remotely by a hacker.</li>
+<li><strong>C2 (Command and Control):</strong> The communication channel between the hacker and the infected computers. The hacker sends commands through this channel telling the bots what to do — like attack a website, steal data, or spread to more computers.</li>
+<li><strong>C2 Traffic:</strong> The actual network data packets flowing between the hacker's server and the infected bots. Our project detects this type of dangerous traffic.</li>
+</ul>
+
+<p style="margin-top:16px;"><strong>The website has 3 main pages:</strong></p>
+<table class="doc-table">
+<tr><th>Page Name</th><th>URL Path</th><th>Purpose</th></tr>
+<tr><td><strong>Home Page</strong></td><td>/</td><td>A beautiful landing page that introduces the product and its features. Like the "About Us" page of a company website.</td></tr>
+<tr><td><strong>Dashboard</strong></td><td>/dashboard</td><td>Shows analytics — a line chart of risk scores over time, a pie chart showing benign vs malicious traffic ratios, attack log tables, CSV export button, and live statistics.</td></tr>
+<tr><td><strong>Threat Command Center</strong></td><td>/detect</td><td>The main operational page — shows a live moving graph, real-time threat table (top 5 newest), priority action queue for critical alerts, and ability to block dangerous IPs.</td></tr>
+</table>
+</div>
+
+<!-- SECTION 2 -->
+<div class="section">
+<h2><span class="section-num">2</span> Project Folder Structure</h2>
+<p>The project contains 5 important source code files organized into folders. Here is what each file does:</p>
+
+<div class="file-tree">
+<div><span class="folder">📁 Botnet C2 Traffic/</span></div>
+<div>&nbsp;&nbsp;│</div>
+<div>&nbsp;&nbsp;├── <span class="file">📄 app.py</span> <span class="note">(132 lines)</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;<span class="note">→ The MAIN Python file. This is the backend server.</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;<span class="note">→ Contains: Flask web server setup, Traffic Simulator class,</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;<span class="note">  all API routes, IP blocking logic, TensorFlow model loading.</span></div>
+<div>&nbsp;&nbsp;│</div>
+<div>&nbsp;&nbsp;├── <span class="folder">📁 model/</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; └── <span class="file">🧠 ensemble_c2_detector.h5</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">→ A pre-trained TensorFlow/Keras neural network model file.</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">→ ".h5" is a standard format for saving trained AI models.</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">→ This model was trained on real botnet traffic datasets.</span></div>
+<div>&nbsp;&nbsp;│</div>
+<div>&nbsp;&nbsp;├── <span class="folder">📁 templates/</span> <span class="note">→ All HTML web page files live here</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │</div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="file">📄 base.html</span> <span class="note">(231 lines)</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">→ The MASTER template. Contains the sidebar navigation,</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">  CSS styling, external library imports (Tailwind, Chart.js,</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">  FontAwesome), and mobile responsive menu logic.</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">→ ALL other pages inherit from this file.</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │</div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="file">📄 index.html</span> <span class="note">(309 lines)</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">→ Home/Landing page with hero section, floating UI mockups,</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">  statistics banner, feature cards, and call-to-action.</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │</div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; ├── <span class="file">📄 dashboard.html</span> <span class="note">(483 lines)</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">→ Analytics dashboard with line chart, pie chart,</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │&nbsp;&nbsp;&nbsp;<span class="note">  attack log table, CSV export, and live stat cards.</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; │</div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp; └── <span class="file">📄 detect.html</span> <span class="note">(562 lines)</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">→ Real-time threat command center with moving spline graph,</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">  24h/7d historical views, threat signature table,</span></div>
+<div>&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">  priority alert queue, and IP blocking modal.</span></div>
+<div>&nbsp;&nbsp;│</div>
+<div>&nbsp;&nbsp;└── <span class="file">📄 README.md</span></div>
+<div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="note">→ Project description and setup instructions.</span></div>
+</div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 3 -->
+<div class="section">
+<h2><span class="section-num">3</span> How the System Works — Big Picture</h2>
+<p>The application has two main parts that constantly communicate with each other:</p>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;">
+<div class="box blue">
+<div class="box-title">🖥️ Backend (Server Side) — Python</div>
+<p>• Runs on your computer using Flask<br>
+• Generates simulated network traffic<br>
+• Decides if each IP is safe or dangerous<br>
+• Stores logs in memory (last 50 entries)<br>
+• Provides API endpoints for the frontend to call<br>
+• Handles IP blocking requests<br>
+• Loads the TensorFlow AI model at startup</p>
+</div>
+<div class="box green">
+<div class="box-title">🌐 Frontend (Browser Side) — HTML/JS</div>
+<p>• What you see in your web browser<br>
+• Sends requests to the backend every 2 seconds<br>
+• Receives JSON data from the server<br>
+• Draws and updates charts using Chart.js<br>
+• Fills tables with threat data<br>
+• Shows beautiful UI using Tailwind CSS<br>
+• Provides buttons to block IPs, export CSV</p>
+</div>
+</div>
+
+<div class="diagram-wrap">
+<div class="diagram-title">System Architecture Diagram</div>
+<div class="flow">
+<div class="flow-box bg-green">🌐 Web Browser<span class="flow-label">HTML + JavaScript</span></div>
+<div class="flow-arrow">→ HTTP Requests →</div>
+<div class="flow-box bg-blue">🖥️ Flask Server<span class="flow-label">app.py (Python)</span></div>
+<div class="flow-arrow">→ Calls →</div>
+<div class="flow-box bg-yellow">⚙️ TrafficSimulator<span class="flow-label">Python Class</span></div>
+</div>
+<div class="flow" style="margin-top:12px;">
+<div class="flow-box bg-yellow">⚙️ TrafficSimulator</div>
+<div class="flow-arrow">→ Stores in →</div>
+<div class="flow-box bg-purple">💾 Memory<span class="flow-label">_attack_logs list</span></div>
+<div class="flow-arrow">← Loaded at startup ←</div>
+<div class="flow-box bg-red">🧠 AI Model<span class="flow-label">.h5 TensorFlow file</span></div>
+</div>
+<p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:16px;">The browser asks the server for data → Server generates new traffic → Returns JSON → Browser redraws the UI</p>
+</div>
+
+<div class="box yellow">
+<div class="box-title">What is "Polling"?</div>
+<p>The browser does NOT keep a permanent connection open. Instead, it uses a technique called <strong>polling</strong>: every 2 seconds, the JavaScript code sends a fresh HTTP request to the Flask server asking "give me the latest data." The server responds with the newest logs. This repeats forever, creating the illusion of "real-time" updates. Think of it like refreshing your email inbox every 2 seconds automatically.</p>
+</div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4: app.py LINE BY LINE -->
+<div class="section">
+<h2><span class="section-num">4</span> Backend Code: app.py — Complete Line-by-Line Explanation</h2>
+<p>This is the most important file in the project. It is the entire Python backend server. Let's go through every single line:</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 1–5: Importing Libraries</h3>
+<div class="code-block">
+<span class="keyword">from</span> flask <span class="keyword">import</span> Flask, jsonify, render_template, request, redirect, url_for, flash<br>
+<span class="keyword">import</span> random<br>
+<span class="keyword">import</span> datetime<br>
+<span class="keyword">import</span> tensorflow <span class="keyword">as</span> tf<br>
+<span class="keyword">from</span> functools <span class="keyword">import</span> wraps
+</div>
+<table class="doc-table">
+<tr><th>Line</th><th>What it imports</th><th>Why we need it</th></tr>
+<tr><td>Line 1</td><td><code>Flask</code></td><td>The web framework that creates our web server. It handles incoming HTTP requests and sends back HTML pages or JSON data.</td></tr>
+<tr><td>Line 1</td><td><code>jsonify</code></td><td>Converts Python dictionaries/lists into JSON format so the browser's JavaScript can easily read the data.</td></tr>
+<tr><td>Line 1</td><td><code>render_template</code></td><td>Takes an HTML template file (like index.html) and sends it to the browser as a complete web page.</td></tr>
+<tr><td>Line 1</td><td><code>request</code></td><td>Lets us read data sent BY the browser (like when the user submits an IP to block).</td></tr>
+<tr><td>Line 2</td><td><code>random</code></td><td>Python's built-in randomness library. Used to randomly pick IP addresses and generate random risk scores for our traffic simulator.</td></tr>
+<tr><td>Line 3</td><td><code>datetime</code></td><td>Gets the current time. Used to timestamp each generated traffic log with the exact time it was created (e.g., "18:31:05").</td></tr>
+<tr><td>Line 4</td><td><code>tensorflow</code></td><td>Google's machine learning library. Used to load the pre-trained AI model that can classify botnet traffic.</td></tr>
+<tr><td>Line 5</td><td><code>wraps</code></td><td>A Python decorator utility. Used for the login_required decorator to preserve function metadata.</td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 7–11: Creating the Server & Loading the AI Model</h3>
+<div class="code-block">
+app = Flask(__name__)                              <span class="comment"># Line 7</span><br><br>
+MODEL_PATH = <span class="string">"model/ensemble_c2_detector.h5"</span>     <span class="comment"># Line 9</span><br>
+print(f<span class="string">"Loading model from: {MODEL_PATH}"</span>)       <span class="comment"># Line 10</span><br>
+model = tf.keras.models.<span class="fn">load_model</span>(MODEL_PATH)  <span class="comment"># Line 11</span>
+</div>
+<ul>
+<li><strong>Line 7:</strong> Creates a Flask application instance. <code>__name__</code> tells Flask where to find templates and static files. This single line creates the entire web server.</li>
+<li><strong>Line 9:</strong> Stores the file path to the AI model. The model is in the <code>model/</code> folder and is named <code>ensemble_c2_detector.h5</code>.</li>
+<li><strong>Line 10:</strong> Prints a message to the terminal so we can see the model is being loaded (helpful for debugging).</li>
+<li><strong>Line 11:</strong> Actually loads the trained neural network from the .h5 file into memory using TensorFlow's Keras API. This happens once when the server starts and takes a few seconds.</li>
+</ul>
+
+<div class="box purple">
+<div class="box-title">What is the .h5 model file?</div>
+<p>The <code>.h5</code> file contains a neural network that was previously trained on thousands of real network traffic samples. It learned patterns that distinguish normal traffic from botnet C2 traffic. In the current demo, the simulator uses rule-based logic instead of running data through this model, but the model is loaded and ready for production use.</p>
+</div>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 16–25: The TrafficSimulator Class — Constructor</h3>
+<div class="code-block">
+<span class="keyword">class</span> <span class="fn">TrafficSimulator</span>:                    <span class="comment"># Line 16</span><br>
+&nbsp;&nbsp;<span class="keyword">def</span> <span class="fn">__init__</span>(self):                       <span class="comment"># Line 17</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;self._attack_logs = []                <span class="comment"># Line 18 - Private list for storing logs</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;self.flow_count = <span class="number">0</span>                   <span class="comment"># Line 19 - Counter for total flows generated</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;self.ip_blacklist = {                  <span class="comment"># Line 20 - Known bad IPs</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"185.220.101.5"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"45.153.231.12"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;self.blocked_ips = set()               <span class="comment"># Line 21 - IPs blocked by operator</span><br><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Pre-seed 15 initial logs so table isn't empty</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">for</span> _ <span class="keyword">in</span> range(<span class="number">15</span>):                    <span class="comment"># Lines 23-25</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="fn">generate_flow</span>()
+</div>
+<ul>
+<li><strong>Line 16:</strong> Defines our <code>TrafficSimulator</code> class — a blueprint for creating the traffic generation engine.</li>
+<li><strong>Line 17:</strong> The <code>__init__</code> method runs automatically when we create a new TrafficSimulator. It sets up all the starting values.</li>
+<li><strong>Line 18:</strong> <code>_attack_logs</code> — A private Python list (the underscore prefix means "private"). This is the MAIN data store where all generated traffic logs are kept. Maximum 50 entries.</li>
+<li><strong>Line 19:</strong> <code>flow_count</code> — Counts how many total network flows have been generated since the server started.</li>
+<li><strong>Line 20:</strong> <code>ip_blacklist</code> — A Python set containing IP addresses that are KNOWN to be malicious. These are real Tor exit node IPs that are commonly associated with attacks. Any traffic from these IPs will be automatically classified as dangerous.</li>
+<li><strong>Line 21:</strong> <code>blocked_ips</code> — An empty set that will store IPs that the human operator chooses to block via the web interface.</li>
+<li><strong>Lines 23-25:</strong> When the server starts, it immediately generates 15 fake traffic logs so that when you open the website, the tables already have data instead of being empty.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 27–58: generate_flow() — THE CORE DETECTION LOGIC</h3>
+<p>This is the <strong>most important function</strong> in the entire project. Every time the browser asks for new data, this function runs and creates one new traffic log entry.</p>
+<div class="code-block">
+<span class="keyword">def</span> <span class="fn">generate_flow</span>(self):                    <span class="comment"># Line 27</span><br>
+&nbsp;&nbsp;self.flow_count += <span class="number">1</span>                      <span class="comment"># Line 28 — Increment counter</span><br><br>
+&nbsp;&nbsp;ip = random.<span class="fn">choice</span>([                     <span class="comment"># Line 30 — Randomly pick an IP</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"192.168.1.10"</span>,                        <span class="comment"># Safe internal IP</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"10.0.0.5"</span>,                            <span class="comment"># Safe internal IP</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"185.220.101.5"</span>,                       <span class="comment"># KNOWN MALICIOUS (blacklisted)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"45.153.231.12"</span>                        <span class="comment"># KNOWN MALICIOUS (blacklisted)</span><br>
+&nbsp;&nbsp;])<br><br>
+&nbsp;&nbsp;risk = round(random.<span class="fn">uniform</span>(<span class="number">0.1</span>, <span class="number">0.4</span>), <span class="number">2</span>) <span class="comment"># Line 37 — Default LOW risk</span><br><br>
+&nbsp;&nbsp;<span class="keyword">if</span> ip <span class="keyword">in</span> self.ip_blacklist:               <span class="comment"># Line 39 — Check blacklist</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;risk = round(random.<span class="fn">uniform</span>(<span class="number">0.85</span>, <span class="number">0.99</span>), <span class="number">2</span>) <span class="comment"># Line 40 — SPIKE to critical!</span><br><br>
+&nbsp;&nbsp;status = <span class="string">"BENIGN"</span>                         <span class="comment"># Line 42 — Default: safe</span><br>
+&nbsp;&nbsp;<span class="keyword">if</span> risk >= <span class="number">0.7</span>:                            <span class="comment"># Line 43 — Threshold check</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;status = <span class="string">"MALICIOUS"</span>                    <span class="comment"># Line 44 — Mark as dangerous!</span><br><br>
+&nbsp;&nbsp;log = {                                    <span class="comment"># Lines 46-51 — Create the log entry</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"time"</span>: datetime.datetime.now().<span class="fn">strftime</span>(<span class="string">"%H:%M:%S"</span>),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"ip"</span>: ip,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"risk"</span>: risk,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"status"</span>: status<br>
+&nbsp;&nbsp;}<br><br>
+&nbsp;&nbsp;self._attack_logs.<span class="fn">append</span>(log)              <span class="comment"># Line 53 — Add to logs list</span><br>
+&nbsp;&nbsp;self._attack_logs = self._attack_logs[<span class="number">-50</span>:] <span class="comment"># Line 56 — Keep only last 50</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> log                                 <span class="comment"># Line 58 — Return the new log</span>
+</div>
+
+<div class="box red">
+<div class="box-title">🔴 Step-by-Step: How Each IP Gets Judged</div>
+<ol>
+<li><strong>Step 1 — Pick a random IP:</strong> The system randomly selects one of 4 IP addresses. Two are safe internal IPs (192.168.x.x, 10.0.0.x), and two are known malicious IPs.</li>
+<li><strong>Step 2 — Assign default risk:</strong> Every IP starts with a LOW random risk score between 0.10 (10%) and 0.40 (40%).</li>
+<li><strong>Step 3 — Check the blacklist:</strong> If the randomly selected IP exists in the <code>ip_blacklist</code> set, the risk score is OVERRIDDEN and spiked to between 0.85 (85%) and 0.99 (99%).</li>
+<li><strong>Step 4 — Apply the threshold:</strong> If the final risk score is 0.70 (70%) or higher → marked <span style="color:#dc2626;font-weight:700;">MALICIOUS</span>. Below 0.70 → marked <span style="color:#16a34a;font-weight:700;">BENIGN</span>.</li>
+<li><strong>Step 5 — Create a dictionary:</strong> A Python dictionary (like a JSON object) is created with the timestamp, IP, risk, and MALICIOUS/BENIGN status.</li>
+<li><strong>Step 6 — Store and trim:</strong> The log is appended to the list. If the list exceeds 50 entries, the oldest ones are automatically removed to prevent memory overflow.</li>
+</ol>
+</div>
+
+<div class="diagram-wrap">
+<div class="diagram-title">Visual: Risk Score Classification System</div>
+<div class="risk-meter">
+<div class="risk-legend" style="color:#16a34a;">BENIGN</div>
+<div class="risk-track"><div class="risk-fill" style="width:35%;background:linear-gradient(90deg,#22c55e,#86efac);">10% – 40%</div></div>
+</div>
+<div class="risk-meter">
+<div class="risk-legend" style="color:#d97706;">CAUTION</div>
+<div class="risk-track"><div class="risk-fill" style="width:60%;background:linear-gradient(90deg,#f59e0b,#fbbf24);">40% – 69%</div></div>
+</div>
+<div class="risk-meter">
+<div class="risk-legend" style="color:#dc2626;">MALICIOUS</div>
+<div class="risk-track"><div class="risk-fill" style="width:95%;background:linear-gradient(90deg,#ef4444,#f87171);">70% and above → MALICIOUS ⚠️</div></div>
+</div>
+<p style="text-align:center;font-size:11px;color:#64748b;margin-top:8px;">Blacklisted IPs always fall in the 85-99% range, guaranteeing they are classified as MALICIOUS.</p>
+</div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 5: REMAINING app.py FUNCTIONS -->
+<div class="section">
+<h2><span class="section-num">5</span> app.py — Remaining Functions & API Routes</h2>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 60–68: Helper Functions</h3>
+<div class="code-block">
+<span class="keyword">def</span> <span class="fn">get_attack_logs</span>(self):     <span class="comment"># Line 60</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> self._attack_logs    <span class="comment"># Line 61 — Returns the full list of stored logs</span><br><br>
+<span class="keyword">def</span> <span class="fn">block_ip</span>(self, ip):        <span class="comment"># Line 63</span><br>
+&nbsp;&nbsp;self.blocked_ips.<span class="fn">add</span>(ip)   <span class="comment"># Line 64 — Adds IP to the blocked set</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> True                <span class="comment"># Line 65</span><br><br>
+<span class="keyword">def</span> <span class="fn">is_ip_blocked</span>(self, ip):   <span class="comment"># Line 67</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> ip <span class="keyword">in</span> self.blocked_ips <span class="comment"># Line 68 — Returns True/False</span>
+</div>
+<ul>
+<li><code>get_attack_logs()</code> — Simply returns the private <code>_attack_logs</code> list. This is called when the frontend requests data.</li>
+<li><code>block_ip(ip)</code> — Takes an IP address string and adds it to the <code>blocked_ips</code> set. Python sets automatically prevent duplicates.</li>
+<li><code>is_ip_blocked(ip)</code> — Checks whether a given IP is already in the blocked set. Returns True or False.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Line 71: Creating the Global Simulator Instance</h3>
+<div class="code-block">
+simulator = <span class="fn">TrafficSimulator</span>()  <span class="comment"># Creates ONE instance that the entire server uses</span>
+</div>
+<p>This creates a single TrafficSimulator object that lives for the entire duration the server is running. All API routes share this same object, which is why data persists between requests.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 76–81: Login Decorator</h3>
+<div class="code-block">
+<span class="keyword">def</span> <span class="fn">login_required</span>(f):            <span class="comment"># Line 76</span><br>
+&nbsp;&nbsp;@<span class="fn">wraps</span>(f)<br>
+&nbsp;&nbsp;<span class="keyword">def</span> <span class="fn">decorated_function</span>(*args, **kwargs):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> f(*args, **kwargs)   <span class="comment"># Currently passes through — no actual auth check</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> decorated_function
+</div>
+<p>This is a <strong>placeholder decorator</strong>. In a production application, this would check if the user is logged in before allowing access to the Dashboard and Detect pages. Currently, it simply allows everyone through.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 86–98: Page Routes (HTML Pages)</h3>
+<div class="code-block">
+@app.<span class="fn">route</span>(<span class="string">"/"</span>)                       <span class="comment"># Line 86</span><br>
+<span class="keyword">def</span> <span class="fn">home</span>():                            <span class="comment"># Line 87</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> <span class="fn">render_template</span>(<span class="string">"index.html"</span>)  <span class="comment"># Serves the home page</span><br><br>
+@app.<span class="fn">route</span>(<span class="string">"/dashboard"</span>)                <span class="comment"># Line 90</span><br>
+@<span class="fn">login_required</span>                         <span class="comment"># Line 91 — Protected route</span><br>
+<span class="keyword">def</span> <span class="fn">dashboard</span>():                        <span class="comment"># Line 92</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> <span class="fn">render_template</span>(<span class="string">"dashboard.html"</span>)<br><br>
+@app.<span class="fn">route</span>(<span class="string">"/detect"</span>)                    <span class="comment"># Line 95</span><br>
+@<span class="fn">login_required</span><br>
+<span class="keyword">def</span> <span class="fn">detect</span>():                           <span class="comment"># Line 97</span><br>
+&nbsp;&nbsp;<span class="keyword">return</span> <span class="fn">render_template</span>(<span class="string">"detect.html"</span>)
+</div>
+<p>These three routes serve the HTML pages. When you type <code>localhost:5000/</code> in your browser, Flask calls the <code>home()</code> function, which renders <code>index.html</code> and sends it to the browser.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 101–126: API Data Routes (JSON Endpoints)</h3>
+<table class="doc-table">
+<tr><th>Route</th><th>Method</th><th>What it does</th><th>What it returns</th></tr>
+<tr><td><code>/api/flows</code><br>(Line 101)</td><td>GET</td><td>Generates ONE new traffic flow and returns it</td><td>Single JSON object:<br><code>{"time":"18:31:05", "ip":"10.0.0.5", "risk":0.23, "status":"BENIGN"}</code></td></tr>
+<tr><td><code>/api/logs</code><br>(Line 107)</td><td>GET</td><td>Generates 1 new flow, then returns ALL stored logs (up to 50)</td><td>JSON array of log objects. Used by detect.html to fill the threat table.</td></tr>
+<tr><td><code>/api/block-ip</code><br>(Line 114)</td><td>POST</td><td>Receives an IP from the browser and adds it to the blocked set</td><td><code>{"status":"success", "message":"IP blocked"}</code></td></tr>
+<tr><td><code>/api/blocked-ips</code><br>(Line 124)</td><td>GET</td><td>Returns the list of all currently blocked IPs</td><td>JSON array: <code>["185.220.101.5", "45.153.231.12"]</code></td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 129–132: Starting the Server</h3>
+<div class="code-block">
+<span class="keyword">if</span> __name__ == <span class="string">"__main__"</span>:<br>
+&nbsp;&nbsp;app.secret_key = <span class="string">'your-secret-key-here'</span><br>
+&nbsp;&nbsp;app.<span class="fn">run</span>(debug=True, threaded=True)
+</div>
+<ul>
+<li><code>debug=True</code> — Enables auto-restart when you save code changes. Also shows detailed error messages in the browser.</li>
+<li><code>threaded=True</code> — Allows the server to handle multiple browser requests at the same time (important since we poll every 2 seconds).</li>
+</ul>
+</div>

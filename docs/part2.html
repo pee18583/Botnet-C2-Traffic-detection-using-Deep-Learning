@@ -1,0 +1,180 @@
+<!-- PART 2: base.html, index.html, dashboard.html deep dive -->
+
+<div class="page-break"></div>
+
+<!-- SECTION 6: base.html -->
+<div class="section">
+<h2><span class="section-num">6</span> Template System: base.html — Complete Explanation</h2>
+<p><code>base.html</code> is the <strong>master layout template</strong>. Every other page (index.html, dashboard.html, detect.html) inherits from this file. This means the sidebar navigation, CSS imports, and JavaScript are written ONCE here and shared across all pages.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 1–11: Document Setup & External Libraries</h3>
+<div class="code-block">
+<span class="keyword">&lt;!DOCTYPE html&gt;</span>            <span class="comment">Line 1 — Tells the browser this is an HTML5 document</span><br>
+<span class="keyword">&lt;html lang="en"&gt;</span>           <span class="comment">Line 2 — Root element, language set to English</span><br>
+<span class="keyword">&lt;head&gt;</span>                       <span class="comment">Line 4 — Head section: metadata and imports</span><br>
+&nbsp;&nbsp;<span class="keyword">&lt;meta charset="UTF-8"&gt;</span>   <span class="comment">Line 5 — Character encoding for proper text display</span><br>
+&nbsp;&nbsp;<span class="keyword">&lt;meta name="viewport"...&gt;</span> <span class="comment">Line 6 — Makes the page responsive on mobile</span><br>
+&nbsp;&nbsp;<span class="keyword">&lt;title&gt;</span>Botnet C2 Traffic Monitor<span class="keyword">&lt;/title&gt;</span> <span class="comment">Line 7 — Browser tab title</span>
+</div>
+<p>Then the external libraries are loaded:</p>
+<table class="doc-table">
+<tr><th>Line</th><th>Library</th><th>Purpose</th></tr>
+<tr><td>8</td><td><strong>Tailwind CSS</strong> (CDN)</td><td>Utility-first CSS framework. Provides classes like <code>bg-blue-500</code>, <code>text-white</code>, <code>rounded-lg</code> for rapid styling without writing custom CSS.</td></tr>
+<tr><td>9</td><td><strong>Font Awesome 6</strong> (CDN)</td><td>Icon library. Provides 1,500+ icons like shields, charts, bells, bugs used throughout the UI.</td></tr>
+<tr><td>10</td><td><strong>Inter Font</strong> (Google Fonts)</td><td>A modern, clean sans-serif typeface. Applied to the entire page body for professional look.</td></tr>
+<tr><td>11</td><td><strong>Chart.js</strong> (CDN)</td><td>JavaScript charting library. Powers all line charts, pie/doughnut charts, and data visualizations.</td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 12–143: CSS Styles</h3>
+<p>The inline CSS defines the core visual framework:</p>
+<table class="doc-table">
+<tr><th>Class Name</th><th>Lines</th><th>What it styles</th></tr>
+<tr><td><code>body</code></td><td>13-19</td><td>Sets Inter font, light gray background (#f3f4f6), fills full screen height, uses flexbox column layout.</td></tr>
+<tr><td><code>.sidebar</code></td><td>21-30</td><td>Fixed left navigation panel. 16rem wide, full height, blue gradient background. Uses <code>position: fixed</code> so it stays visible while scrolling.</td></tr>
+<tr><td><code>.main-content</code></td><td>32-38</td><td>The right-side content area. Has <code>margin-left: 16rem</code> to avoid overlapping with the sidebar.</td></tr>
+<tr><td><code>.nav-link</code></td><td>45-65</td><td>Sidebar navigation links. Flexbox layout, padding, rounded corners, smooth hover transition with semi-transparent white background.</td></tr>
+<tr><td><code>.nav-link.active</code></td><td>67-70</td><td>Highlights the currently active page link with a slightly brighter background.</td></tr>
+<tr><td><code>.card</code></td><td>72-78</td><td>White card with rounded corners and subtle shadow. Used as the base container for dashboard widgets.</td></tr>
+<tr><td><code>.btn-primary</code></td><td>90-97</td><td>Blue action button style.</td></tr>
+<tr><td><code>.btn-danger</code></td><td>99-106</td><td>Red danger button style (for blocking IPs).</td></tr>
+<tr><td><code>.risk-high/medium/low</code></td><td>108-121</td><td>Color-coded text for risk levels: red for high, orange for medium, green for low.</td></tr>
+<tr><td><code>@media (max-width: 768px)</code></td><td>124-142</td><td>Mobile responsive rules. Hides sidebar off-screen on small devices and shows a hamburger menu button instead.</td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Line 144: Template Inheritance Hook</h3>
+<div class="code-block">
+{% block extra_css %}{% endblock %}  <span class="comment">— Child pages can inject their own CSS here</span>
+</div>
+<p>This is a <strong>Jinja2 template block</strong>. When index.html has <code>{% block extra_css %}</code>, its custom CSS gets inserted at this exact position in the HTML. This is how each page adds its own unique styles without modifying the master template.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 147–188: Sidebar Navigation HTML</h3>
+<p>The sidebar contains:</p>
+<ul>
+<li>A mobile header bar (lines 149-157) — Only visible on phones. Shows a hamburger menu icon.</li>
+<li>The logo area (lines 162-165) — Shield icon + "C2 Monitor" title.</li>
+<li>Navigation links (lines 166-182) — Home, Dashboard, Detect Threats. Each link uses Jinja2 (<code>{% if request.path == url_for('home') %}active{% endif %}</code>) to automatically highlight whichever page the user is currently on.</li>
+<li>Footer (lines 183-186) — "Botnet C2 Monitor v1.0" and copyright.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 190–195: Main Content Area</h3>
+<div class="code-block">
+<span class="keyword">&lt;div class="main-content"&gt;</span><br>
+&nbsp;&nbsp;<span class="keyword">&lt;div class="content-wrapper"&gt;</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;{% block content %}{% endblock %}  <span class="comment">— Each page's HTML gets injected HERE</span><br>
+&nbsp;&nbsp;<span class="keyword">&lt;/div&gt;</span><br>
+<span class="keyword">&lt;/div&gt;</span>
+</div>
+<p>This is where the actual page content appears. When detect.html writes <code>{% block content %}</code>, its entire HTML body is placed inside this wrapper.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 197–228: JavaScript for Mobile Menu</h3>
+<p>Three event listeners handle the mobile hamburger menu:</p>
+<ol>
+<li><strong>Click menu button:</strong> Toggles the <code>mobile-open</code> class on the sidebar, which slides it into view using the CSS <code>transform: translateX(0)</code>.</li>
+<li><strong>Click a nav link:</strong> Automatically closes the mobile menu after the user picks a page.</li>
+<li><strong>Click outside:</strong> If the user taps anywhere outside the sidebar on mobile, the menu closes automatically.</li>
+</ol>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 7: index.html -->
+<div class="section">
+<h2><span class="section-num">7</span> Home Page: index.html — Complete Explanation</h2>
+<p>This file creates the beautiful landing page you see at <code>/</code>. It extends <code>base.html</code> using <code>{% extends "base.html" %}</code>.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 3–88: Custom CSS Animations</h3>
+<table class="doc-table">
+<tr><th>CSS Class</th><th>What it does</th></tr>
+<tr><td><code>.hero-bg</code></td><td>Creates two subtle radial gradients (blue top-right, purple bottom-left) on a white background. This gives the hero section a soft, professional glow.</td></tr>
+<tr><td><code>.hero-text-gradient</code></td><td>Makes the heading text have a gradient color effect (dark to blue to indigo) using the <code>background-clip: text</code> technique — the background color "fills" the text characters.</td></tr>
+<tr><td><code>.glassmorphism-card</code></td><td>Creates the frosted glass effect — semi-transparent white background with a 20px blur filter. This modern design technique makes cards appear to float above a blurred background.</td></tr>
+<tr><td><code>.floating-ui-element</code></td><td>A 6-second infinite animation that gently moves elements up and down by 10px, creating a "floating" illusion.</td></tr>
+<tr><td><code>.hover-lift-card</code></td><td>When you hover over a feature card, it lifts up by 8px and gains a blue shadow — creating an interactive, responsive feeling.</td></tr>
+<tr><td><code>.gradient-stat</code></td><td>Makes the statistics numbers (2.4M+, 99.9%, <10ms) display in a blue-to-purple gradient color.</td></tr>
+<tr><td><code>.animated-border-btn</code></td><td>The "Explore Features" button. On hover, a rainbow gradient border appears using a <code>::before</code> pseudo-element that animates its background position.</td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 91–188: Hero Section</h3>
+<p>The hero section is split into two columns using a CSS grid:</p>
+<ul>
+<li><strong>Left column (lines 101-131):</strong> Contains the "C2 Monitor Engine v1.0 Active" badge with a pulsing green dot, the large gradient headline "Network Security, Beautifully Simplified", the subtitle text, and two call-to-action buttons ("Open Dashboard" and "Explore Features").</li>
+<li><strong>Right column (lines 133-186):</strong> A decorative floating UI mockup card showing a fake "Live Analysis" dashboard with mock bar charts and a red alert notification. This is purely decorative — it floats up and down to create visual interest. Below it is a smaller floating "Engine Status: Protected" card with a delayed animation.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 190–210: Statistics Banner</h3>
+<p>A white card with rounded corners showing 3 impressive statistics: "2.4M+ Total Scans", "99.9% Accuracy", "<10ms Latency". These numbers are static/decorative and demonstrate the product's capabilities. The numbers use the <code>.gradient-stat</code> class for the blue-to-purple gradient text effect.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 212–286: Features Bento Box Grid</h3>
+<p>Four feature cards arranged in a responsive grid layout ("Bento Box" style):</p>
+<table class="doc-table">
+<tr><th>Feature</th><th>Icon</th><th>Description</th></tr>
+<tr><td>AI-Powered Detection</td><td>fa-brain (brain)</td><td>Uses machine learning for behavior-based detection. Spans 2 columns for emphasis.</td></tr>
+<tr><td>Real-time Visibility</td><td>fa-stopwatch</td><td>Sub-millisecond packet inspection. Has a decorative lightning bolt in the background.</td></tr>
+<tr><td>Threat Intelligence</td><td>fa-shield-virus</td><td>Automatically blocks known malicious C2 servers using blacklists.</td></tr>
+<tr><td>Smart Alerting System</td><td>fa-bell</td><td>Groups related anomalies. Includes a mock notification panel showing recent alerts. Spans 2 columns.</td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 288–305: Bottom Call-to-Action Banner</h3>
+<p>A dark (gray-900) rounded banner with decorative blurred blue and purple circles. Contains the headline "Stop threats before they start" and a white "Go to Dashboard" button that links to the detect page.</p>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 8: dashboard.html -->
+<div class="section">
+<h2><span class="section-num">8</span> Dashboard Page: dashboard.html — Complete Explanation</h2>
+<p>This is the analytics page at <code>/dashboard</code>. It shows historical data, charts, and allows CSV export.</p>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 3–41: Dashboard-Specific CSS</h3>
+<table class="doc-table">
+<tr><th>Class</th><th>Purpose</th></tr>
+<tr><td><code>.dashboard-card</code></td><td>White card with 1rem border-radius, subtle shadow, and light border. Base container for all dashboard widgets.</td></tr>
+<tr><td><code>.status-malicious</code></td><td>Red-tinted background with red left border for rows containing malicious traffic.</td></tr>
+<tr><td><code>.status-benign</code></td><td>Green-tinted background with green left border for safe traffic rows.</td></tr>
+<tr><td><code>.custom-scrollbar</code></td><td>Custom-styled scrollbar with rounded gray thumb and light track.</td></tr>
+</table>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 43–115: Page Layout — Header, Chart, Stats</h3>
+<ul>
+<li><strong>Header (lines 47-59):</strong> "System Dashboard" title with a "Live Scanning" indicator containing an animated pulsing green dot.</li>
+<li><strong>Threat Risk Chart (lines 64-74):</strong> A Chart.js line chart showing risk scores over time. Displayed in a card that spans 2 of the 3 grid columns, with a fixed height of 450px.</li>
+<li><strong>Stats Panel (lines 77-114):</strong> Right sidebar showing "Engine Status: Active" (blue gradient card), and a stat card with Total Packets, Malicious Count, and Latest Risk Score — all updated live via JavaScript.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 117–180: Attack Log Table & Pie Chart</h3>
+<ul>
+<li><strong>Attack Logs Table (lines 119-157):</strong> A scrollable table with sticky header showing Timestamp, Source IP, Risk Score, and Classification columns. Each row is color-coded (red for malicious, green for benign). Includes "Export CSV" and "Clear View" buttons.</li>
+<li><strong>Pie Chart (lines 159-179):</strong> A doughnut chart showing the ratio of Benign vs Malicious traffic. Includes numeric counters below showing the exact counts.</li>
+</ul>
+
+<h3 style="color:#1e40af;margin:20px 0 10px;">Lines 186–483: JavaScript Logic</h3>
+<p>The dashboard JavaScript handles 4 major operations:</p>
+
+<div class="box blue">
+<div class="box-title">1. Line Chart Setup (Lines 199-321)</div>
+<p>Creates a Chart.js line chart with a blue gradient fill. The Y-axis shows risk percentage (0-100%). X-axis shows timestamps. Uses smooth curves (<code>tension: 0.4</code>) and custom tooltips. Maximum 20 data points visible at once — older ones are shifted off the left side.</p>
+</div>
+
+<div class="box green">
+<div class="box-title">2. Pie/Doughnut Chart Setup (Lines 203-239)</div>
+<p>Creates a Chart.js doughnut chart with green (benign) and red (malicious) segments. The center is cut out (<code>cutout: 70%</code>) for a modern look. The legend is hidden because custom HTML legend counters are used below the chart instead.</p>
+</div>
+
+<div class="box yellow">
+<div class="box-title">3. Real-Time Data Fetching (Lines 324-432)</div>
+<p>Two functions run every 2 seconds via <code>setInterval</code>:<br>
+• <code>updateFlow()</code> — Calls <code>/api/flows</code>, gets ONE new data point, pushes it onto the line chart<br>
+• <code>updateLogs()</code> — Calls <code>/api/logs</code>, gets ALL logs, rebuilds the entire table, updates stats and pie chart counts</p>
+</div>
+
+<div class="box purple">
+<div class="box-title">4. CSV Export (Lines 434-471)</div>
+<p>The <code>downloadCSV()</code> function:<br>
+1. Takes the current logs stored in <code>window.currentLogsData</code><br>
+2. Creates CSV header row: "Timestamp, Source IP, Risk Score, Classification"<br>
+3. Formats each log entry as a comma-separated row<br>
+4. Encodes everything as a <code>data:text/csv</code> URI<br>
+5. Creates a temporary invisible <code>&lt;a&gt;</code> link element, sets its download filename to include the current date/time, clicks it programmatically, then removes it<br>
+6. This triggers the browser's native "Save File" dialog</p>
+</div>
+</div>

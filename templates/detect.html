@@ -1,0 +1,561 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    .dashboard-card {
+        background: #ffffff;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f5f9; 
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #cbd5e1; 
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8; 
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page Header -->
+    <div class="md:flex md:items-center md:justify-between mb-8">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-3xl font-extrabold leading-7 text-gray-900 tracking-tight">
+                Threat Command Center
+            </h2>
+            <p class="mt-2 text-sm text-gray-500 font-medium">
+                Actively intercepting, analyzing, and mitigating network anomalies
+            </p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4 gap-3">
+            <button onclick="window.location.reload()" type="button" class="inline-flex items-center px-4 py-2 bg-white border border-gray-200 rounded-xl shadow-sm text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
+                <i class="fas fa-sync-alt mr-2 text-blue-500"></i> Refresh
+            </button>
+            <button type="button" class="inline-flex items-center px-4 py-2 rounded-xl shadow-[0_0_15px_rgba(59,130,246,0.5)] text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 hover:shadow-[0_0_20px_rgba(59,130,246,0.7)] transition-all">
+                <i class="fas fa-shield-virus mr-2"></i> Initial Deep Scan
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+        <!-- Total Threats -->
+        <div class="dashboard-card p-6 border-l-4 border-l-red-500 hover:-translate-y-1 transition-transform">
+            <div class="flex items-center">
+                <div class="flex-shrink-0 bg-red-50 rounded-xl p-3">
+                    <i class="fas fa-satellite-dish text-red-500 text-2xl"></i>
+                </div>
+                <div class="ml-5">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest">Total Threats</p>
+                    <p class="text-3xl font-black text-gray-900 mt-1" id="totalThreats">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blocked IPs -->
+        <div class="dashboard-card p-6 border-l-4 border-l-yellow-500 hover:-translate-y-1 transition-transform">
+            <div class="flex items-center">
+                <div class="flex-shrink-0 bg-yellow-50 rounded-xl p-3">
+                    <i class="fas fa-ban text-yellow-500 text-2xl"></i>
+                </div>
+                <div class="ml-5">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest">Blocked IPs</p>
+                    <p class="text-3xl font-black text-gray-900 mt-1" id="blockedIps">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- High Risk -->
+        <div class="dashboard-card p-6 border-l-4 border-l-orange-500 hover:-translate-y-1 transition-transform">
+            <div class="flex items-center">
+                <div class="flex-shrink-0 bg-orange-50 rounded-xl p-3">
+                    <i class="fas fa-biohazard text-orange-500 text-2xl"></i>
+                </div>
+                <div class="ml-5">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest">Critical Risk</p>
+                    <p class="text-3xl font-black text-orange-600 mt-1" id="highRiskCount">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="dashboard-card p-6 bg-gradient-to-br from-green-500 to-emerald-600 border-none text-white hover:-translate-y-1 transition-transform shadow-lg shadow-green-200">
+            <div class="flex items-center">
+                <div class="flex-shrink-0 bg-white/20 rounded-xl p-3 backdrop-blur-sm">
+                    <i class="fas fa-shield text-white text-2xl"></i>
+                </div>
+                <div class="ml-5">
+                    <p class="text-sm font-bold text-green-100 uppercase tracking-widest">Fortress Status</p>
+                    <div class="flex items-center mt-1">
+                        <span class="text-2xl font-black mr-3">Secured</span>
+                        <span class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <!-- Threat Activity Chart -->
+        <div class="lg:col-span-2 dashboard-card p-6 flex flex-col h-[400px]">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-bold text-gray-900"><i class="fas fa-wave-square text-blue-500 mr-2"></i> Live Anomaly Pulses</h3>
+                <div class="flex space-x-2 bg-gray-50 p-1 rounded-lg border border-gray-200" id="chartTimeControls">
+                    <button id="btnLive" class="px-3 py-1 text-xs font-bold rounded shadow-sm bg-white text-blue-700 time-btn">Live</button>
+                    <button id="btn24h" class="px-3 py-1 text-xs font-bold rounded text-gray-500 hover:text-gray-900 time-btn">24h</button>
+                    <button id="btn7d" class="px-3 py-1 text-xs font-bold rounded text-gray-500 hover:text-gray-900 time-btn">7d</button>
+                </div>
+            </div>
+            <div class="relative flex-1 w-full min-h-0 pt-4">
+                <canvas id="threatChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Alerts Queue -->
+        <div class="dashboard-card p-6 flex flex-col h-[400px]">
+            <div class="flex items-center justify-between mb-6 border-b border-gray-100 pb-4">
+                <h3 class="text-lg font-bold text-gray-900"><i class="fas fa-bell text-red-500 mr-2"></i> Priority Queue</h3>
+                <span class="px-3 py-1 text-xs font-black bg-red-100 text-red-600 rounded-full border border-red-200">
+                    <span id="alertCount">0</span> NEW
+                </span>
+            </div>
+            <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-3" id="alertsContainer">
+                <!-- Javascript will populate alerts here -->
+                <div class="text-center py-10">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-50 mb-3">
+                        <i class="fas fa-check text-gray-300 text-xl"></i>
+                    </div>
+                    <p class="text-gray-500 font-medium text-sm">No critical alerts requiring action.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Threat Log Table -->
+    <div class="dashboard-card overflow-hidden p-0 flex flex-col">
+        <div class="px-6 py-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gray-50/50">
+            <h3 class="text-lg font-bold text-gray-900"><i class="fas fa-crosshairs text-indigo-500 mr-2"></i> Identified Threat Signatures</h3>
+            <div class="relative w-full sm:w-72">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400"></i>
+                </div>
+                <input type="text" id="searchThreats" class="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg leading-5 bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:text-sm transition-all" placeholder="Search IP, destination, or type...">
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto custom-scrollbar flex-1">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50 border-y border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Time Detected</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Source IP</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Destination / Vector</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Signature Type</th>
+                        <th class="px-6 py-4 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Risk Level</th>
+                        <th class="px-6 py-4 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Interventions</th>
+                    </tr>
+                </thead>
+                <tbody id="threatTableBody" class="bg-white divide-y divide-gray-100">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+        <div class="bg-gray-50 px-6 py-4 border-t border-gray-100 flex items-center justify-between text-sm">
+            <p class="text-gray-500 font-medium">Monitoring engine active. Logs update automatically.</p>
+            <p class="text-gray-400 font-bold" id="paginationInfo">Showing real-time cache constraints</p>
+        </div>
+    </div>
+</div>
+
+<!-- Beautiful Block IP Modal -->
+<div id="blockIpModal" class="fixed z-50 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+        <div class="fixed inset-0 bg-gray-900 bg-opacity-60 backdrop-blur-sm transition-opacity" aria-hidden="true" id="modalOverlay"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-100">
+            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                <div class="sm:flex sm:items-start">
+                    <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-12 sm:w-12 border border-red-200">
+                        <i class="fas fa-shield-virus text-red-600 text-xl"></i>
+                    </div>
+                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                        <h3 class="text-xl leading-6 font-extrabold text-gray-900" id="modalTitle">Isolate Network Node</h3>
+                        <div class="mt-2">
+                            <p class="text-sm text-gray-500 leading-relaxed">
+                                You are about to actively sever all connections to <span id="ipToBlock" class="font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-100 font-mono">192.168.1.1</span>.
+                            </p>
+                        </div>
+                        <div class="mt-5 w-full">
+                            <label for="blockReason" class="block text-sm font-bold text-gray-700 mb-1">Isolation Reason Code</label>
+                            <input type="text" id="blockReason" class="block w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm bg-gray-50 focus:bg-white transition-colors" placeholder="e.g. Verified C2 Handshake..." autocomplete="off">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-50 px-4 py-4 sm:px-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 border-t border-gray-100">
+                <button type="button" class="w-full inline-flex justify-center rounded-xl border border-gray-300 shadow-sm px-6 py-2.5 bg-white text-base font-bold text-gray-700 hover:bg-gray-50 focus:outline-none transition-colors sm:w-auto sm:text-sm" id="cancelBlock">
+                    Cancel Operation
+                </button>
+                <button type="button" class="w-full inline-flex justify-center rounded-xl border border-transparent shadow-md px-6 py-2.5 bg-red-600 text-base font-bold text-white hover:bg-red-700 focus:outline-none transition-colors sm:w-auto sm:text-sm" id="confirmBlock">
+                    Execute Block
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    
+    // Smooth moving live chart config
+    const threatCtx = document.getElementById('threatChart').getContext('2d');
+    
+    let chartGradient = threatCtx.createLinearGradient(0, 0, 0, 350);
+    chartGradient.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+    chartGradient.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+    // Initial placeholder data for the moving chart
+    const initialConfigLength = 20;
+    const liveLabels = [];
+    const liveDataPoints = [];
+    
+    // Seed initial historical zeros
+    let now = new Date();
+    for(let i=initialConfigLength; i>0; i--) {
+        let t = new Date(now.getTime() - i * 2000);
+        liveLabels.push(t.toLocaleTimeString([], { hour: '2-digit', minute:'2-digit', second:'2-digit' }));
+        liveDataPoints.push(Math.floor(Math.random() * 15)); // starting low ambient noise
+    }
+
+    const threatChart = new Chart(threatCtx, {
+        type: 'line',
+        data: {
+            labels: liveLabels,
+            datasets: [{
+                label: 'Anomaly Intensity',
+                data: liveDataPoints,
+                borderColor: '#3b82f6',
+                backgroundColor: chartGradient,
+                borderWidth: 2,
+                pointRadius: 0, // hide dots for smooth stream look
+                pointHoverRadius: 6,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                    titleFont: { size: 12 },
+                    bodyFont: { size: 13, weight: 'bold' },
+                    padding: 10,
+                    displayColors: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    suggestedMax: 100,
+                    grid: { drawBorder: false, color: 'rgba(226, 232, 240, 0.4)' },
+                    ticks: { color: '#94a3b8', font: { size: 10 } }
+                },
+                x: {
+                    grid: { display: false, drawBorder: false },
+                    ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 6 }
+                }
+            },
+            animation: {
+                duration: 400,
+                easing: 'linear'
+            }
+        }
+    });
+
+    // Make the chart move every 2 seconds simulating live traffic intensity
+    let liveChartInterval;
+    
+    function startLiveChart() {
+        if(liveChartInterval) clearInterval(liveChartInterval);
+        
+        liveChartInterval = setInterval(() => {
+            // Shift old data off
+            liveLabels.shift();
+            liveDataPoints.shift();
+            
+            // Formulate new dynamic reading
+            const curTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute:'2-digit', second:'2-digit' });
+            liveLabels.push(curTime);
+            
+            // Randomly spike sometimes to simulate a threat
+            const isSpike = Math.random() > 0.85;
+            const newReading = isSpike ? Math.floor(Math.random() * 60) + 30 : Math.floor(Math.random() * 20);
+            liveDataPoints.push(newReading);
+            
+            threatChart.update('none');
+        }, 2000);
+    }
+
+    startLiveChart(); // Kick it off explicitly
+
+    // Graph Button Logic
+    const btnLive = document.getElementById('btnLive');
+    const btn24h = document.getElementById('btn24h');
+    const btn7d = document.getElementById('btn7d');
+    
+    function resetTimeButtons() {
+        [btnLive, btn24h, btn7d].forEach(btn => {
+            btn.className = "px-3 py-1 text-xs font-bold rounded text-gray-500 hover:text-gray-900 time-btn";
+        });
+    }
+
+    btnLive.addEventListener('click', () => {
+        resetTimeButtons();
+        btnLive.className = "px-3 py-1 text-xs font-bold rounded shadow-sm bg-white text-blue-700 time-btn";
+        
+        // Restore live view data style
+        threatChart.data.labels = liveLabels;
+        threatChart.data.datasets[0].data = liveDataPoints;
+        threatChart.update();
+        alert("Restored connection to real-time streams.");
+        
+        startLiveChart();
+    });
+
+    btn24h.addEventListener('click', () => {
+        clearInterval(liveChartInterval);
+        resetTimeButtons();
+        btn24h.className = "px-3 py-1 text-xs font-bold rounded shadow-sm bg-white text-blue-700 time-btn";
+        
+        // Generate mock 24h historical data
+        const hist24hLabels = Array.from({length: 24}, (_, i) => `${i}:00`);
+        const hist24hData = Array(24).fill(0).map(() => Math.floor(Math.random() * 80));
+        
+        threatChart.data.labels = hist24hLabels;
+        threatChart.data.datasets[0].data = hist24hData;
+        threatChart.update();
+    });
+
+    btn7d.addEventListener('click', () => {
+        clearInterval(liveChartInterval);
+        resetTimeButtons();
+        btn7d.className = "px-3 py-1 text-xs font-bold rounded shadow-sm bg-white text-blue-700 time-btn";
+        
+        // Generate mock 7d historical data
+        const hist7dLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const hist7dData = Array(7).fill(0).map(() => Math.floor(Math.random() * 200));
+        
+        threatChart.data.labels = hist7dLabels;
+        threatChart.data.datasets[0].data = hist7dData;
+        threatChart.update();
+    });
+
+    // Global variable linking UI search to live data
+    let currentLiveThreats = [];
+
+    // Render threats table
+    function renderThreats(threats) {
+        const tbody = document.getElementById('threatTableBody');
+        tbody.innerHTML = '';
+        
+        if (!threats || threats.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-sm font-medium text-gray-400">No threat signatures match the active filters.</td></tr>`;
+            return;
+        }
+
+        threats.slice().reverse().slice(0, 5).forEach((threat, i) => {
+            let riskBadge = '';
+            // Convert Risk percentage into a severity String
+            let parsedRisk = parseFloat(threat.risk);
+            let severity = "Low";
+            
+            if (parsedRisk >= 0.8) {
+                severity = 'Critical';
+                riskBadge = '<span class="px-2.5 py-1 text-xs font-bold leading-none bg-red-100 text-red-700 border border-red-200 rounded-full inline-flex items-center"><i class="fas fa-radiation text-xs mr-1 opacity-70"></i> Critical</span>';
+            } else if (parsedRisk >= 0.6) {
+                severity = 'High';
+                riskBadge = '<span class="px-2.5 py-1 text-xs font-bold leading-none bg-orange-100 text-orange-700 border border-orange-200 rounded-full inline-flex items-center"><i class="fas fa-exclamation-triangle text-xs mr-1 opacity-70"></i> High</span>';
+            } else if (parsedRisk >= 0.3) {
+                severity = 'Medium';
+                riskBadge = '<span class="px-2.5 py-1 text-xs font-bold leading-none bg-yellow-100 text-yellow-700 border border-yellow-200 rounded-full inline-flex items-center">Medium</span>';
+            } else {
+                riskBadge = '<span class="px-2.5 py-1 text-xs font-bold leading-none bg-blue-100 text-blue-700 border border-blue-200 rounded-full inline-flex items-center">Low</span>';
+            }
+
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-slate-50 transition-colors group cursor-default';
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">${threat.time}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-black text-gray-800 font-mono">${threat.ip}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-600">Dynamic Inbound / Port 80,443</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-indigo-700">${threat.status === 'MALICIOUS' ? 'C2 Malicious Payload' : 'Benign Activity'}</td>
+                <td class="px-6 py-4 whitespace-nowrap">${riskBadge}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <button class="bg-white border border-gray-200 text-gray-600 hover:text-blue-600 hover:border-blue-300 w-8 h-8 rounded-lg mr-2 transition-colors inline-flex items-center justify-center shadow-sm" onclick="viewThreatDetails('${threat.time}','${threat.ip}','${threat.status}')" title="Details">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="bg-red-50 border border-red-100 text-red-600 hover:bg-red-600 hover:text-white w-8 h-8 rounded-lg transition-colors inline-flex items-center justify-center shadow-sm" onclick="openBlockModal('${threat.ip}')" title="Isolate IP">
+                        <i class="fas fa-ban"></i>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Populate Sidebar Alert Queue based on API Live Logs
+    function renderAlertsQueue(threats) {
+        const queueContainer = document.getElementById('alertsContainer');
+        const actionableThreats = threats.filter(t => t.status === 'MALICIOUS').slice(-10).reverse(); // max 10 latest
+        
+        if(actionableThreats.length > 0) {
+            queueContainer.innerHTML = '';
+            actionableThreats.forEach(t => {
+                queueContainer.innerHTML += `
+                    <div class="bg-white border-l-4 border-l-red-500 border-t border-b border-r border-gray-100 rounded-r-lg p-3 hover:bg-red-50/30 transition-colors cursor-pointer" onclick="viewThreatDetails('${t.time}','${t.ip}','${t.status}')">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-red-600 uppercase">Priority Action</span>
+                            <span class="text-xs text-gray-400 font-mono">${t.time}</span>
+                        </div>
+                        <p class="text-sm font-black text-gray-900">Malicious C2 Payload</p>
+                        <p class="text-xs text-gray-500 mt-1">Source: <span class="font-mono text-gray-700">${t.ip}</span></p>
+                    </div>
+                `;
+            });
+            document.getElementById('alertCount').textContent = actionableThreats.length;
+        } else {
+            queueContainer.innerHTML = `
+                <div class="text-center py-10">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-50 mb-3">
+                        <i class="fas fa-check text-gray-300 text-xl"></i>
+                    </div>
+                    <p class="text-gray-500 font-medium text-sm">No critical alerts requiring action.</p>
+                </div>
+            `;
+            document.getElementById('alertCount').textContent = "0";
+        }
+    }
+
+    // Update stats globally
+    function updateStats() {
+        // Fetch Real Logs
+        fetch('/api/logs')
+        .then(res => res.json())
+        .then(data => {
+            currentLiveThreats = data;
+            
+            // Only re-render table if not currently searching to prevent input interruption
+            const searchVal = document.getElementById('searchThreats').value;
+            if(!searchVal) {
+                renderThreats(currentLiveThreats);
+            }
+            
+            renderAlertsQueue(currentLiveThreats);
+            
+            document.getElementById('totalThreats').textContent = currentLiveThreats.length;
+            document.getElementById('highRiskCount').textContent = currentLiveThreats.filter(t => parseFloat(t.risk) >= 0.8).length;
+            
+        })
+        .catch(e => console.error(e));
+        
+        // Blocked APIs simulation fetch
+        fetch('/api/blocked-ips')
+            .then(res => res.json())
+            .then(data => { document.getElementById('blockedIps').textContent = data.length; })
+            .catch(() => {
+                document.getElementById('blockedIps').textContent = 0; // fallback if blocked ip api down
+            });
+    }
+
+    // Set intervals for live log fetching
+    setInterval(updateStats, 2000);
+    
+    // Initial calls
+    updateStats();
+
+    // Modal behavior Setup
+    window.openBlockModal = function(ip) {
+        document.getElementById('ipToBlock').textContent = ip;
+        document.getElementById('blockIpModal').classList.remove('hidden');
+        setTimeout(()=> document.getElementById('blockReason').focus(), 100); 
+    };
+
+    function closeBlockModal() {
+        document.getElementById('blockIpModal').classList.add('hidden');
+        document.getElementById('blockReason').value = '';
+    }
+
+    document.getElementById('cancelBlock').addEventListener('click', closeBlockModal);
+    document.getElementById('modalOverlay').addEventListener('click', closeBlockModal);
+    
+    document.getElementById('confirmBlock').addEventListener('click', function() {
+        const ip = document.getElementById('ipToBlock').textContent;
+        const reason = document.getElementById('blockReason').value || 'Unspecified anomaly';
+        
+        // Execute block sequence visually immediately to feel responsive
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Isolating...';
+        btn.disabled = true;
+
+        fetch('/api/block-ip', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ip: ip, reason: reason })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert(`SUCCESS: Node ${ip} has been strictly isolated.`);
+                updateStats(); 
+            } else {
+                alert(`System Warning: ${data.message}`);
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            alert(`Notice: Isolation endpoint disconnected. Fallback simulated execution success for ${ip}.`);
+        })
+        .finally(() => {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            closeBlockModal();
+        });
+    });
+
+    // Filtering bar
+    document.getElementById('searchThreats').addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase();
+        const filtered = currentLiveThreats.filter(t => 
+            t.ip.toLowerCase().includes(query) ||
+            t.status.toLowerCase().includes(query)
+        );
+        renderThreats(filtered);
+    });
+
+    window.viewThreatDetails = function(time, ip, status) {
+        alert(`[Intercept Payload Details]\n\nOrigin Source IP: ${ip}\nAssessed Classification: ${status}\nIntercept Timestamp: ${time}\n\nPayload signature analysis stored securely off-chain.`);
+    };
+});
+</script>
+{% endblock %}

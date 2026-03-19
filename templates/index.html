@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block extra_css %}
+<style>
+    /* Premium Modern Animations and Effects */
+    .hero-bg {
+        background: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
+        background-color: #ffffff;
+    }
+
+    .hero-text-gradient {
+        background: linear-gradient(135deg, #020617 0%, #1e40af 50%, #4338ca 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.2;
+    }
+
+    .glassmorphism-card {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        box-shadow: 0 10px 40px -10px rgba(0,0,0,0.05);
+    }
+
+    .floating-ui-element {
+        animation: smoothFloat 6s ease-in-out infinite;
+    }
+    
+    .floating-ui-element-delayed {
+        animation: smoothFloat 6s ease-in-out infinite;
+        animation-delay: 2s;
+    }
+
+    @keyframes smoothFloat {
+        0% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-10px) scale(1.02); }
+        100% { transform: translateY(0) scale(1); }
+    }
+
+    .hover-lift-card {
+        transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .hover-lift-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px -15px rgba(59, 130, 246, 0.15);
+        border-color: rgba(59, 130, 246, 0.3);
+    }
+
+    .gradient-stat {
+        background: linear-gradient(to right, #2563eb, #7c3aed);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .animated-border-btn {
+        position: relative;
+        background: white;
+        z-index: 1;
+        overflow: hidden;
+    }
+
+    .animated-border-btn::before {
+        content: '';
+        position: absolute;
+        top: -2px; left: -2px; right: -2px; bottom: -2px;
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #3b82f6);
+        background-size: 300%;
+        z-index: -1;
+        animation: gradientScroll 4s linear infinite;
+        border-radius: inherit;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .animated-border-btn:hover::before {
+        opacity: 1;
+    }
+
+    @keyframes gradientScroll {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 100% 50%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white min-h-screen -m-6 font-sans">
+    
+    <!-- Ultra Modern Hero Section -->
+    <div class="relative overflow-hidden hero-bg w-full pt-20 lg:pt-32 pb-24 lg:pb-40">
+        <!-- Abstract Top Graphics -->
+        <div class="absolute top-0 inset-x-0 h-64 bg-gradient-to-b from-blue-50 to-transparent pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            
+            <!-- Hero Left: Text & CTA -->
+            <div class="text-left space-y-8">
+                <div class="inline-flex items-center space-x-2 px-4 py-2 border border-blue-100 bg-blue-50/50 rounded-full">
+                    <span class="flex h-2.5 w-2.5 relative">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500"></span>
+                    </span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-800">C2 Monitor Engine v1.0 Active</span>
+                </div>
+                
+                <h1 class="text-5xl lg:text-7xl font-extrabold tracking-tight hero-text-gradient">
+                    Network Security, <br/>Beautifully Simplified.
+                </h1>
+                
+                <p class="text-lg md:text-xl text-gray-500 max-w-xl font-medium leading-relaxed">
+                    Real-time AI botnet protection. Clear insights, instant alerts, zero complexity.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                    <a href="{{ url_for('detect') }}" class="group relative inline-flex items-center justify-center px-8 py-4 text-base font-bold text-white bg-blue-600 rounded-2xl overflow-hidden hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
+                        <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-white rounded-full group-hover:w-full group-hover:h-56 opacity-10"></span>
+                        <i class="fas fa-radar mr-3 group-hover:animate-spin"></i> Open Dashboard
+                    </a>
+                    
+                    <a href="#features" class="animated-border-btn px-8 py-4 text-base font-bold text-gray-700 rounded-2xl border-2 border-transparent transition-all hover:text-blue-700 shadow-sm flex items-center justify-center">
+                        Explore Features <i class="fas fa-arrow-down ml-2 text-sm opacity-70"></i>
+                    </a>
+                </div>
+                
+
+            </div>
+
+            <!-- Hero Right: Abstract Dashboard UI -->
+            <div class="relative hidden lg:block w-full h-[500px]">
+                <!-- Main Glass Card -->
+                <div class="absolute right-0 top-1/2 -translate-y-1/2 w-[90%] glassmorphism-card rounded-[2rem] p-8 z-20 floating-ui-element shadow-2xl">
+                    <div class="flex justify-between items-center border-b border-gray-100 pb-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600">
+                                <i class="fas fa-network-wired"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-900 text-sm">Live Analysis</h3>
+                                <p class="text-xs text-gray-500 font-medium">Scanning inbound traffic</p>
+                            </div>
+                        </div>
+                        <span class="badge bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold font-mono">SAFE : 99%</span>
+                    </div>
+
+                    <!-- Mock Bar Chart -->
+                    <div class="space-y-4">
+                        <div class="flex items-end gap-2 h-32 border-b border-gray-100 pb-2">
+                            <div class="w-full bg-blue-100 rounded-t-lg h-[40%] hover:bg-blue-500 transition-colors cursor-pointer"></div>
+                            <div class="w-full bg-blue-100 rounded-t-lg h-[60%] hover:bg-blue-500 transition-colors cursor-pointer"></div>
+                            <div class="w-full bg-red-400 rounded-t-lg h-[85%] hover:bg-red-500 transition-colors cursor-pointer relative group">
+                                <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Spike Detected</div>
+                            </div>
+                            <div class="w-full bg-blue-100 rounded-t-lg h-[30%] hover:bg-blue-500 transition-colors cursor-pointer"></div>
+                            <div class="w-full bg-blue-500 rounded-t-lg h-[50%] transition-colors"></div>
+                            <div class="w-full bg-blue-50 rounded-t-lg h-[20%]"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Alert Mockup -->
+                    <div class="mt-6 bg-red-50 border border-red-100 rounded-xl p-4 flex items-start gap-3">
+                        <i class="fas fa-exclamation-circle text-red-500 mt-0.5"></i>
+                        <div>
+                            <p class="text-sm font-bold text-red-800">Suspicious Payload</p>
+                            <p class="text-xs text-red-600 mt-1 font-mono">IP: 192.168.1.45 flagged by heuristics.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decorative Background Elements -->
+                <div class="absolute left-10 bottom-0 w-64 glassmorphism-card rounded-2xl p-5 z-30 floating-ui-element-delayed border border-white">
+                    <div class="flex items-center gap-4">
+                        <div class="h-12 w-12 rounded-full bg-gradient-to-tr from-purple-500 to-indigo-500 flex items-center justify-center text-white shadow-lg">
+                            <i class="fas fa-shield text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase font-bold tracking-wider">Engine Status</p>
+                            <p class="text-lg font-black text-gray-900">Protected</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stunning Stats Separator -->
+    <div class="max-w-6xl mx-auto px-6 lg:px-8 relative z-30 -mt-10 mb-24 w-full">
+        <div class="bg-white rounded-[2rem] shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-gray-100 p-8 md:p-12 overflow-hidden relative">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-[80px] -z-10 -mr-20 -mt-20"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 divide-y md:divide-y-0 md:divide-x divide-gray-100">
+                <div class="text-center px-4 pt-4 md:pt-0">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">Total Scans</p>
+                    <h3 class="text-5xl font-black gradient-stat mb-1">2.4M<span class="text-2xl text-gray-400">+</span></h3>
+                </div>
+                <div class="text-center px-4 pt-8 md:pt-0">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">Accuracy</p>
+                    <h3 class="text-5xl font-black gradient-stat mb-1">99.9<span class="text-2xl text-gray-400">%</span></h3>
+                </div>
+                <div class="text-center px-4 pt-8 md:pt-0">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest mb-2">Latency</p>
+                    <h3 class="text-5xl font-black gradient-stat mb-1">&lt;10<span class="text-2xl text-gray-400">ms</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Bento Box UI -->
+    <div id="features" class="max-w-7xl mx-auto px-6 lg:px-8 py-16 w-full mb-10">
+        <div class="text-center mb-16 max-w-2xl mx-auto">
+            <h2 class="text-3xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">Powerful Features.</h2>
+            <p class="text-xl text-gray-500 font-medium">Everything you need, presented in a gorgeous interface.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+            
+            <!-- Feature 1: Large Card -->
+            <div class="lg:col-span-2 hover-lift-card bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-sm relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-blue-500/[0.03] rotate-45 transform origin-top-right group-hover:bg-blue-500/[0.05] transition-colors"></div>
+                
+                <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mb-8 shadow-sm border border-blue-100">
+                    <i class="fas fa-brain text-2xl"></i>
+                </div>
+                <div class="relative z-10 w-full lg:w-2/3">
+                    <h3 class="text-3xl font-bold text-gray-900 mb-4">AI-Powered Detection</h3>
+                    <p class="text-gray-500 text-lg leading-relaxed">Behavior-based machine learning catches zero-day frameworks instantly.</p>
+                </div>
+            </div>
+
+            <!-- Feature 2: Small Card -->
+            <div class="hover-lift-card bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-sm relative overflow-hidden group">
+                <div class="absolute bottom-0 right-0 opacity-[0.03] group-hover:opacity-[0.05] transition-opacity transform group-hover:scale-110 duration-500">
+                    <i class="fas fa-bolt text-9xl -mb-10 -mr-4 text-blue-500"></i>
+                </div>
+                
+                <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 mb-8 shadow-sm border border-indigo-100 relative z-10">
+                    <i class="fas fa-stopwatch text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-3 relative z-10">Real-time Visibility</h3>
+                <p class="text-gray-500 leading-relaxed font-light relative z-10">Sub-millisecond packet inspection for instant updates.</p>
+            </div>
+
+            <!-- Feature 3: Small Card -->
+            <div class="hover-lift-card bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-sm relative overflow-hidden">
+                <div class="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-600 mb-8 shadow-sm border border-purple-100">
+                    <i class="fas fa-shield-virus text-xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900 mb-3">Threat Intelligence</h3>
+                <p class="text-gray-500 leading-relaxed">Automatically block known malicious C2 servers.</p>
+            </div>
+
+            <!-- Feature 4: Wide Card -->
+            <div class="lg:col-span-2 hover-lift-card bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-sm relative overflow-hidden group">
+                <div class="relative z-10 flex flex-col md:flex-row items-center gap-8 h-full">
+                    <div class="flex-1">
+                        <div class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center text-red-600 mb-6 shadow-sm border border-red-100">
+                            <i class="fas fa-bell text-xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Smart Alerting System</h3>
+                        <p class="text-gray-500 leading-relaxed">No more alert fatigue. We group related anomalies so you only see what matters.</p>
+                    </div>
+                    <div class="flex-1 w-full bg-slate-50 rounded-2xl p-5 shadow-inner border border-gray-200">
+                        <div class="flex items-center gap-4 border-b border-gray-200 pb-4">
+                            <i class="fas fa-shield text-green-500 text-2xl"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Traffic Cleared</h4>
+                                <p class="text-xs text-gray-500">10 mins ago</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 pt-4 opacity-50">
+                            <i class="fas fa-shield text-green-500 text-2xl"></i>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Routine Scan Complete</h4>
+                                <p class="text-xs text-gray-500">1 hour ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Final CTA Banner -->
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 pb-20 w-full">
+        <div class="bg-gray-900 rounded-[3rem] p-12 md:p-20 text-center relative overflow-hidden">
+            <!-- Decorative abstract shape -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-blue-600 rounded-full blur-[100px] opacity-30"></div>
+            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 bg-purple-600 rounded-full blur-[100px] opacity-20"></div>
+
+            <div class="relative z-10">
+                <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-6">Stop threats before they start.</h2>
+                <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto font-medium">
+                    Seconds to understand. Minutes to deploy.
+                </p>
+                <a href="{{ url_for('detect') }}" class="inline-flex items-center justify-center px-10 py-5 text-lg font-bold rounded-2xl text-gray-900 bg-white hover:scale-105 transition-all duration-300 shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                    Go to Dashboard <i class="fas fa-arrow-right ml-3"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
